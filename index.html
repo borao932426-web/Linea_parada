@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Línea parada · Cinta C-03 · Simulacro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14181d;--panel:#1c2229;--panel2:#232a33;--line:#323b46;
+  --text:#e8ecf1;--muted:#9aa6b4;--amber:#f2a93b;
+  --ok:#4cc38a;--ok-d:#15362a;--mid:#e6c34a;--mid-d:#3a3315;--bad:#ef6363;--bad-d:#3d1c1e;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'IBM Plex Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.5}
+.hazard{height:6px;background:repeating-linear-gradient(-45deg,var(--amber) 0 14px,#111 14px 28px)}
+header{position:sticky;top:0;z-index:5;background:#101317;border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{flex:1;min-width:200px}
+.brand b{display:block;font-size:18px}
+.brand span{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.08em}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:90px}
+.stat small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat strong{font-family:var(--mono);font-size:20px}
+.stat.alarm strong{color:var(--bad)}
+.lamp{width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px var(--bad);display:inline-block;margin-right:6px;animation:blink 1.2s infinite}
+.lamp.green{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:none}
+@keyframes blink{50%{opacity:.25}}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:1fr 310px;gap:24px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+h1{font-size:28px;margin:0 0 8px}
+h2{font-size:21px;margin:0 0 10px}
+.phase{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.ctx{background:var(--panel2);border-left:3px solid var(--amber);padding:12px 14px;border-radius:6px;color:#cdd5de;margin:12px 0 18px;font-size:15px}
+.learn{background:#18212b;border:1px solid #2c4256;border-radius:10px;padding:16px 18px;margin:14px 0}
+.learn li{margin:6px 0}
+.opts{display:grid;gap:10px}
+.opt{all:unset;cursor:pointer;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:13px 16px;font-size:15.5px;transition:border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--amber)}
+.opt:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.opt[disabled]{cursor:default;opacity:.55}
+.opt.sel.good{opacity:1;border-color:var(--ok);background:var(--ok-d)}
+.opt.sel.mid{opacity:1;border-color:var(--mid);background:var(--mid-d)}
+.opt.sel.bad{opacity:1;border-color:var(--bad);background:var(--bad-d)}
+.opt.best{opacity:1;border-color:var(--ok)}
+.fb{margin-top:16px;border-radius:8px;padding:14px 16px;font-size:15px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--ok-d);border:1px solid var(--ok)}
+.fb.mid{background:var(--mid-d);border:1px solid var(--mid)}
+.fb.bad{background:var(--bad-d);border:1px solid var(--bad)}
+.fb>b{display:block;margin-bottom:4px}
+.fb ul,.fb ol{margin:6px 0 0;padding-left:20px}
+.hint{display:none;margin-top:12px;background:#1d2a36;border:1px dashed #4b6a85;border-radius:8px;padding:10px 14px;font-size:14.5px}
+.hint.show{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.btn{all:unset;cursor:pointer;background:var(--amber);color:#1a1205;font-weight:700;padding:11px 20px;border-radius:8px;font-size:15px}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.small{padding:7px 12px;font-size:13.5px}
+.btn[hidden]{display:none}
+.btn[disabled]{opacity:.45;cursor:default}
+input[type=text],input[type=password]{background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:16px;padding:10px 12px;border-radius:8px;width:260px}
+input:focus,select:focus{outline:2px solid var(--amber)}
+.paper{background:#f5f2e9;border-radius:8px;padding:10px;margin:6px 0 16px;border:1px solid #c9c2ad}
+.paper svg{width:100%;height:auto;display:block}
+.paper .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:#4a4636;border-top:1px solid #b9b29c;padding-top:6px;margin-top:4px;flex-wrap:wrap;gap:6px}
+.zones{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.zone{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.zone .n{flex:none;width:28px;height:28px;border-radius:50%;background:#c2410c;color:#fff;font-weight:700;display:grid;place-items:center;font-family:var(--mono)}
+.zone select{flex:1;min-width:0;background:#151a20;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:14.5px;font-family:var(--sans)}
+.zone.good{border-color:var(--ok);background:var(--ok-d)}
+.zone.bad{border-color:var(--bad);background:var(--bad-d)}
+.callout circle{transition:all .15s}
+.callout.on circle{fill:#fde68a;stroke-width:3.5}
+.order{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.order li{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.order li .pos{font-family:var(--mono);color:var(--amber);width:22px}
+.order li .txt{flex:1}
+.order li button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:6px;width:34px;height:30px;text-align:center;font-size:15px}
+.order li button:hover:not([disabled]){border-color:var(--amber)}
+.order li button:focus-visible{outline:2px solid var(--amber)}
+.order li button[disabled]{opacity:.3;cursor:default}
+.order li.good{border-color:var(--ok);background:var(--ok-d)}
+.order li.bad{border-color:var(--bad);background:var(--bad-d)}
+.lock{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.lock input{width:58px;height:70px;text-align:center;font-family:var(--mono);font-size:34px;background:#0e1114;border:2px solid var(--line);border-radius:10px;color:var(--amber)}
+.lock input.good{border-color:var(--ok)}
+.lock input.bad{border-color:var(--bad)}
+.panelbox{background:#0e1114;border:2px solid #3a4452;border-radius:14px;padding:22px;text-align:center}
+aside .card{padding:18px;margin-bottom:16px}
+aside h3{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin:0 0 10px;font-family:var(--mono)}
+dl{margin:0;font-size:13.5px}
+dt{font-weight:700;margin-top:8px}
+dd{margin:2px 0 0;color:#c4ccd6}
+.clues{margin:0;padding-left:18px;font-size:13.5px;color:#d6dde5}
+.clues li{margin:6px 0}
+.steps{display:flex;gap:6px;margin-bottom:18px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--amber)}
+.steps i.cur{background:#fff}
+.note{font-size:13px;color:var(--muted)}
+.review{margin-top:16px;display:grid;gap:8px}
+.review div{background:var(--panel2);border-radius:6px;padding:10px 12px;font-size:14px;border-left:3px solid var(--line)}
+.review .good{border-color:var(--ok)}.review .mid{border-color:var(--mid)}.review .bad{border-color:var(--bad)}
+.big{font-family:var(--mono);font-size:40px;font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}}
+.grid3 .stat{padding:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--amber);padding:10px 16px;border-radius:8px;display:none;z-index:30}
+.modal{position:fixed;inset:0;background:rgba(5,7,9,.78);display:none;z-index:20;overflow:auto;padding:30px 16px}
+.modal.show{display:block}
+.modal .card{max-width:820px;margin:0 auto}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{margin-top:5px;width:18px;height:18px;accent-color:var(--amber)}
+.sol{font-size:14px}
+.sol h4{margin:16px 0 6px;color:var(--amber);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.sol p{margin:4px 0}
+.linkbox{font-family:var(--mono);font-size:13px;background:#0e1114;border:1px solid var(--line);border-radius:6px;padding:8px 10px;word-break:break-all;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 30px}
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<header>
+  <div class="bar">
+    <div class="brand"><b><span class="lamp" id="lamp"></span>Línea parada</b><span>CINTA TRANSPORTADORA C-03 · ENVASADO</span></div>
+    <div class="stat alarm"><small>Paro</small><strong id="tParo">00:00</strong></div>
+    <div class="stat"><small>Coste</small><strong id="tCoste">0 €</strong></div>
+    <div class="stat"><small>Puntos</small><strong id="tPts">0</strong></div>
+    <button class="btn ghost small" id="btnSave" type="button">Guardar partida</button>
+    <button class="btn ghost small" id="btnProf" type="button">Modo profesor</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="stage" aria-live="polite"></section>
+  <aside>
+    <div class="card" id="clueCard">
+      <h3>🔒 Libreta del candado</h3>
+      <p class="note" style="margin:0 0 8px">El cuadro eléctrico de la línea tiene un candado de código. Al terminar cada fase conseguís un enigma; su respuesta es un dígito. Apuntadlos en orden.</p>
+      <ol class="clues" id="clues"><li class="note">Todavía no tenéis ningún enigma.</li></ol>
+    </div>
+    <div class="card">
+      <h3>Reglas</h3>
+      <p class="note" style="margin:0" id="rules"></p>
+    </div>
+    <div class="card">
+      <h3>Diccionario de operaciones</h3>
+      <dl>
+        <dt>Refrentado (torno)</dt><dd>Mecanizar la cara frontal de la pieza para dejarla plana. La herramienta avanza hacia el centro.</dd>
+        <dt>Cilindrado (torno)</dt><dd>Reducir el diámetro exterior. La herramienta avanza paralela al eje de la pieza.</dd>
+        <dt>Ranurado</dt><dd>Hacer una garganta o ranura estrecha. En el torno, con una cuchilla de ranurar; en la fresadora, con una fresa.</dd>
+        <dt>Roscado</dt><dd>Hacer una rosca. Exterior: en el torno con la cuchilla de roscar. Interior: con macho de roscar.</dd>
+        <dt>Chaflanado</dt><dd>"Matar" una arista con un pequeño bisel, por ejemplo de 1 × 45°.</dd>
+        <dt>Taladrado de centrado</dt><dd>Hacer con la broca de centros el punto donde se apoya el contrapunto.</dd>
+        <dt>Planeado (fresadora)</dt><dd>Dejar plana una superficie grande con una fresa de planear (plato de plaquitas).</dd>
+        <dt>Escuadrado (fresadora)</dt><dd>Fresar las caras laterales para que queden a 90° entre sí.</dd>
+        <dt>Taladrado</dt><dd>Hacer agujeros con una broca.</dd>
+        <dt>Mandrinado</dt><dd>Agrandar y afinar un agujero que ya existe, con una barra o cabezal de mandrinar.</dd>
+        <dt>Fresado de chavetero</dt><dd>La ranura donde va la chaveta de un eje. Se hace con una fresa de mango en la fresadora, no en el torno.</dd>
+      </dl>
+    </div>
+  </aside>
+</main>
+<footer>Simulacro · CFGS Mecatrónica Industrial · Procesos de fabricación · Torno y fresadora</footer>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Modo profesor"><div class="card" id="modalBody"></div></div>
+
+<script>
+const COST_MIN=300, P={best:100,mid:50}, PEN={mid:5,bad:10}, HINT_PEN=2, ZONE_PEN=2, LOCK_PEN=5;
+const PROF_PASS="torno";
+
+/* ================= FASES ================= */
+const PHASES=[
+ {n:"Seguridad y diagnóstico", ud:"UD 2 · Mantenimiento de primer nivel",
+  learn:["Antes de tocar una máquina hay que <b>consignarla</b>: cortar la energía, bloquearla con un candado y una etiqueta personales, y comprobar que de verdad no hay energía.",
+         "El <b>mantenimiento de primer nivel</b> son tareas sencillas que hace el propio operario: limpiar, engrasar, hacer ajustes básicos, cambiar elementos simples y hacer comprobaciones visuales.",
+         "Los <b>síntomas</b> (ruido, calor, vibración) dan pistas sobre qué elemento falla.",
+         "Los residuos de mantenimiento, como la grasa, el aceite o los trapos sucios, se separan y van a su contenedor."],
+  clue:{txt:"¿Cuántos candados de tu consignación puede quitar un compañero?",d:"0"}},
+ {n:"Conoce las máquinas", ud:"UD 1 · Maquinaria de taller",
+  learn:["<b>Torno:</b> la pieza gira y la herramienta, quieta en la torreta, avanza con los carros. Partes: bancada, cabezal, plato de garras, carros, torreta portaherramientas y contrapunto.",
+         "<b>Fresadora:</b> la herramienta (la fresa) gira en el husillo y la pieza, sujeta en la mordaza sobre la mesa, se desplaza. Partes: base, columna, consola, mesa y cabezal con el husillo portafresas.",
+         "La <b>transmisión</b> lleva el giro del motor al husillo con correas y engranajes, y la caja de velocidades permite elegir las rpm.",
+         "El <b>refrigerante</b> (taladrina) enfría, lubrica y arrastra la viruta."],
+  clue:{txt:"Número de garras del plato universal autocentrante del torno.",d:"3"}},
+ {n:"Elige el proceso", ud:"UD 3 · Procesos de fabricación",
+  learn:["<b>Arranque de viruta:</b> se quita material para dar la forma (torno, fresadora, taladradora, rectificadora).",
+         "<b>Conformado:</b> se da forma sin quitar material, deformándolo o cortándolo (plegadora, prensa, cizalla) o moldeándolo (fundición).",
+         "<b>Procedimientos especiales:</b> para materiales muy duros o formas muy complejas (electroerosión, láser, ultrasonidos).",
+         "El proceso se elige según la forma, el material y la <b>cantidad</b> de piezas."],
+  clue:{txt:"De las cuatro piezas de esta fase (eje, tapa, matriz y soporte en serie), ¿cuántas se fabrican principalmente en el torno o la fresadora?",d:"1"}},
+ {n:"Plano del eje · torno", ud:"UD 1 y 3 · Operaciones, herramientas y orden",
+  learn:["En un plano, cada forma de la pieza corresponde a una operación, y cada operación tiene su herramienta.",
+         "Las piezas <b>de revolución</b>, con forma de cilindro, se hacen en el torno.",
+         "Fíjate en los cambios de diámetro, las caras, las gargantas y las roscas (M = rosca métrica).",
+         "El <b>orden</b> importa: primero se crea una cara de referencia, y las operaciones delicadas, como la rosca, se dejan para el final."],
+  clue:{txt:"Número de la zona del plano del eje que NO se hace en el torno.",d:"7"}},
+ {n:"Plano del soporte · fresadora", ud:"UD 1 y 3 · Operaciones y herramientas",
+  learn:["Las piezas <b>prismáticas</b>, con forma de bloque y caras planas, se hacen en la fresadora.",
+         "En el plano, las <b>líneas discontinuas</b> son aristas ocultas, como agujeros que no se ven desde fuera.",
+         "Un agujero que ya existe y hay que dejar a una medida exacta se <b>mandrina</b>.",
+         "Un agujero marcado con M es <b>roscado</b>: primero se taladra y luego se pasa el macho."],
+  clue:{txt:"Número de la zona del plano del soporte donde se pasa el macho.",d:"5"}},
+ {n:"Defectos de mecanizado", ud:"Extra · UD 6, 7, 12 y 13", extra:true,
+  learn:["Cuando una pieza sale mal, hay que buscar la <b>causa</b> antes de corregir.",
+         "<b>Vibración:</b> suele deberse a que la pieza o la herramienta están poco apoyadas o sobresalen mucho (voladizo).",
+         "<b>Conicidad:</b> el diámetro cambia a lo largo de la pieza. Suele venir de la alineación entre el plato y el contrapunto.",
+         "<b>Desgaste de la herramienta:</b> mal acabado, rebabas, calor y ruido."],
+  clue:{txt:"¿Cuántos defectos de esta fase se solucionaban cambiando o afilando la herramienta?",d:"1"}},
+ {n:"Puesta en marcha", ud:"UD 2 · Protocolos de seguridad",
+  learn:["Antes de devolver la máquina a producción, se deja todo como estaba y se comprueba que funciona.",
+         "Para arrancar la línea necesitaréis el <b>código del candado</b> del cuadro eléctrico."]}
+];
+
+/* ================= DIBUJOS SVG ================= */
+function callout(id,n,cx,cy,tx,ty){
+  return `<g class="callout" id="co-${id}-${n}"><line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="#c2410c" stroke-width="1.6"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c2410c"/><circle cx="${cx}" cy="${cy}" r="14" fill="#fff" stroke="#c2410c" stroke-width="2.5"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="15" fill="#c2410c">${n}</text></g>`;
+}
+function tornoSVG(){
+  const s='stroke="#111" stroke-width="2"';
+  return `<svg viewBox="0 0 800 360" role="img" aria-label="Esquema de un torno paralelo con 6 partes numeradas">
+  <rect x="110" y="247" width="90" height="85" fill="#e4e1d7" ${s}/><rect x="600" y="247" width="90" height="85" fill="#e4e1d7" ${s}/>
+  <rect x="90" y="215" width="620" height="32" fill="#d9d5c8" ${s}/>
+  <line x1="95" y1="223" x2="705" y2="223" stroke="#777" stroke-width="1"/>
+  <rect x="90" y="80" width="150" height="135" fill="#fff" ${s}/>
+  <circle cx="130" cy="185" r="8" fill="#fff" ${s}/><line x1="130" y1="185" x2="122" y2="165" ${s}/><circle cx="170" cy="185" r="8" fill="#fff" ${s}/><line x1="170" y1="185" x2="180" y2="166" ${s}/>
+  <rect x="240" y="95" width="22" height="80" fill="#fff" ${s}/>
+  <rect x="262" y="107" width="10" height="16" fill="#fff" ${s}/><rect x="262" y="147" width="10" height="16" fill="#fff" ${s}/>
+  <rect x="262" y="125" width="298" height="20" fill="#cfcac0" ${s}/>
+  <line x1="230" y1="135" x2="720" y2="135" stroke="#555" stroke-width="1" stroke-dasharray="18 4 3 4"/>
+  <rect x="620" y="110" width="80" height="105" fill="#fff" ${s}/>
+  <rect x="575" y="128" width="45" height="14" fill="#fff" ${s}/><polygon points="575,128 560,135 575,142" fill="#fff" ${s}/>
+  <circle cx="712" cy="150" r="9" fill="#fff" ${s}/>
+  <rect x="360" y="190" width="150" height="25" fill="#fff" ${s}/>
+  <rect x="380" y="215" width="110" height="55" fill="#fff" ${s}/><circle cx="405" cy="243" r="12" fill="#fff" ${s}/>
+  <rect x="390" y="172" width="90" height="18" fill="#fff" ${s}/>
+  <rect x="415" y="148" width="40" height="24" fill="#fff" ${s}/>
+  <polygon points="455,152 482,147 482,153 455,158" fill="#888" stroke="#111" stroke-width="1.5"/>
+  ${callout("torno",1,745,80,660,150)}
+  ${callout("torno",2,250,40,251,100)}
+  ${callout("torno",3,320,305,320,231)}
+  ${callout("torno",4,520,60,437,152)}
+  ${callout("torno",5,50,55,130,105)}
+  ${callout("torno",6,560,300,470,255)}
+  </svg>`;
+}
+function fresaSVG(){
+  const s='stroke="#111" stroke-width="2"';
+  return `<svg viewBox="0 0 800 380" role="img" aria-label="Esquema de una fresadora vertical con 6 partes numeradas">
+  <rect x="260" y="330" width="380" height="25" fill="#d9d5c8" ${s}/>
+  <rect x="520" y="50" width="90" height="280" fill="#fff" ${s}/>
+  <rect x="300" y="50" width="220" height="55" fill="#fff" ${s}/>
+  <rect x="370" y="105" width="30" height="40" fill="#fff" ${s}/>
+  <rect x="373" y="145" width="24" height="22" fill="#cfcac0" ${s}/>
+  <line x1="379" y1="146" x2="391" y2="166" stroke="#111" stroke-width="1.2"/><line x1="391" y1="146" x2="379" y2="166" stroke="#111" stroke-width="1.2"/>
+  <line x1="385" y1="95" x2="385" y2="180" stroke="#555" stroke-width="1" stroke-dasharray="18 4 3 4"/>
+  <rect x="355" y="168" width="60" height="17" fill="#cfcac0" ${s}/>
+  <rect x="330" y="185" width="110" height="20" fill="#fff" ${s}/>
+  <rect x="330" y="165" width="22" height="20" fill="#fff" ${s}/><rect x="418" y="165" width="22" height="20" fill="#fff" ${s}/>
+  <rect x="200" y="205" width="380" height="16" fill="#fff" ${s}/>
+  <line x1="205" y1="213" x2="575" y2="213" stroke="#777" stroke-width="1"/>
+  <circle cx="188" cy="213" r="10" fill="#fff" ${s}/>
+  <rect x="300" y="221" width="220" height="16" fill="#fff" ${s}/>
+  <rect x="330" y="237" width="190" height="63" fill="#fff" ${s}/>
+  <line x1="420" y1="300" x2="420" y2="330" stroke="#111" stroke-width="3"/>
+  ${callout("fresa",1,140,165,240,213)}
+  ${callout("fresa",2,690,185,565,185)}
+  ${callout("fresa",3,250,128,338,192)}
+  ${callout("fresa",4,690,280,480,270)}
+  ${callout("fresa",5,230,70,372,122)}
+  ${callout("fresa",6,190,350,280,342)}
+  </svg>`;
+}
+function ejeSVG(){
+  const X=mm=>100+mm*3, Y=r=>150-r*3;
+  const up=[[0,8.5],[1.5,10],[28,10],[28,8],[32,8],[32,12.5],[47,12.5],[47,15],[167,15],[167,12.5],[182,12.5],[182,10],[198.5,10],[200,8.5]];
+  const pts=up.map(p=>X(p[0])+","+Y(p[1])).concat(up.slice().reverse().map(p=>X(p[0])+","+Y(-p[1]))).join(" ");
+  const vl=[[1.5,10],[28,8],[32,8],[47,12.5],[167,12.5],[182,10],[198.5,10]].map(v=>`<line x1="${X(v[0])}" y1="${Y(v[1])}" x2="${X(v[0])}" y2="${Y(-v[1])}" stroke="#111" stroke-width="1.6"/>`).join("");
+  const lab=(t,mm)=>`<text x="${X(mm)}" y="222" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="#222">${t}</text>`;
+  return `<svg viewBox="0 0 800 320" role="img" aria-label="Plano del eje del rodillo motriz con 7 zonas numeradas">
+  <line x1="${X(-8)}" y1="150" x2="${X(208)}" y2="150" stroke="#555" stroke-width="1" stroke-dasharray="18 4 3 4"/>
+  <polygon points="${pts}" fill="#fff" stroke="#111" stroke-width="2"/>
+  ${vl}
+  <line x1="${X(1.5)}" y1="${Y(8.5)}" x2="${X(26)}" y2="${Y(8.5)}" stroke="#111" stroke-width=".8"/>
+  <line x1="${X(1.5)}" y1="${Y(-8.5)}" x2="${X(26)}" y2="${Y(-8.5)}" stroke="#111" stroke-width=".8"/>
+  <rect x="${X(75)}" y="${Y(4)}" width="180" height="24" rx="12" fill="none" stroke="#111" stroke-width="1.6"/>
+  <polyline points="${X(200)},${Y(2.5)} ${X(196)},${Y(1.2)} ${X(194)},150 ${X(196)},${Y(-1.2)} ${X(200)},${Y(-2.5)}" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="4 3"/>
+  ${lab("M20",14)}${lab("Ø25",39.5)}${lab("Ø30",60)}${lab("Ø25",174.5)}${lab("Ø20",191)}
+  <text x="${X(105)}" y="${Y(-4)+18}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#222">8 × 60</text>
+  <line x1="${X(0)}" y1="250" x2="${X(200)}" y2="250" stroke="#333" stroke-width="1"/>
+  <line x1="${X(0)}" y1="240" x2="${X(0)}" y2="258" stroke="#333"/><line x1="${X(200)}" y1="240" x2="${X(200)}" y2="258" stroke="#333"/>
+  <polygon points="${X(0)},250 ${X(0)+10},246 ${X(0)+10},254" fill="#333"/><polygon points="${X(200)},250 ${X(200)-10},246 ${X(200)-10},254" fill="#333"/>
+  <rect x="${X(100)-18}" y="240" width="36" height="16" fill="#f5f2e9"/>
+  <text x="${X(100)}" y="254" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="#222">200</text>
+  ${callout("eje",1,55,75,X(0),Y(4))}
+  ${callout("eje",2,150,50,X(14),Y(10))}
+  ${callout("eje",3,225,50,X(30),Y(8))}
+  ${callout("eje",4,560,50,X(150),Y(15))}
+  ${callout("eje",5,750,80,X(199.3),Y(9.3))}
+  ${callout("eje",6,755,180,X(195.5),150)}
+  ${callout("eje",7,300,292,X(90),Y(-4))}
+  </svg>`;
+}
+function soporteSVG(){
+  return `<svg viewBox="0 0 800 400" role="img" aria-label="Plano del soporte del rodamiento, vista frontal, con 6 zonas numeradas">
+  <polygon points="190,60 610,60 610,340 435,340 435,322.5 365,322.5 365,340 190,340" fill="#fff" stroke="#111" stroke-width="2"/>
+  <circle cx="400" cy="200" r="91" fill="#f5f2e9" stroke="#111" stroke-width="2"/>
+  <line x1="290" y1="200" x2="510" y2="200" stroke="#555" stroke-width="1" stroke-dasharray="18 4 3 4"/>
+  <line x1="400" y1="120" x2="400" y2="305" stroke="#555" stroke-width="1" stroke-dasharray="18 4 3 4"/>
+  <g stroke="#111" stroke-width="1.3" stroke-dasharray="7 4">
+    <line x1="223.25" y1="60" x2="223.25" y2="340"/><line x1="261.75" y1="60" x2="261.75" y2="340"/>
+    <line x1="538.25" y1="60" x2="538.25" y2="340"/><line x1="576.75" y1="60" x2="576.75" y2="340"/>
+    <line x1="389.5" y1="60" x2="389.5" y2="109"/><line x1="410.5" y1="60" x2="410.5" y2="109"/>
+  </g>
+  <g stroke="#555" stroke-width="1" stroke-dasharray="18 4 3 4"><line x1="242.5" y1="50" x2="242.5" y2="350"/><line x1="557.5" y1="50" x2="557.5" y2="350"/></g>
+  <g font-family="IBM Plex Mono,monospace" font-size="13" fill="#222">
+    <text x="400" y="268" text-anchor="middle">Ø52</text>
+    <text x="418" y="90">M6 (engrasador)</text>
+    <text x="490" y="364" text-anchor="middle">20 × 5</text>
+    <text x="600" y="380" text-anchor="middle">2 × Ø11 pasantes</text>
+  </g>
+  ${callout("sop",1,240,382,290,340)}
+  ${callout("sop",2,120,150,190,170)}
+  ${callout("sop",3,360,370,400,331)}
+  ${callout("sop",4,120,270,242.5,270)}
+  ${callout("sop",5,320,28,400,72)}
+  ${callout("sop",6,690,110,464,136)}
+  </svg>`;
+}
+
+/* ================= PREGUNTAS ================= */
+const Q=[
+ // ---------- FASE 0
+ {ph:0,t:"Lo primero, la seguridad",
+  ctx:"Son las 06:40. La cinta C-03 se ha parado con un golpe seco. Vas a quitar la protección del rodillo motriz para ver qué ha pasado.",
+  q:"¿Qué haces antes de meter las manos?",
+  hint:"Piensa en qué pasaría si un compañero, sin saber que estás dentro, vuelve a poner la cinta en marcha.",
+  o:[["Quito la protección y miro con la cinta en marcha, para ver dónde suena","bad","Riesgo de atrapamiento gravísimo. Nunca se trabaja con la máquina en marcha y sin protección."],
+     ["Pulso la seta de emergencia y empiezo","mid","Pulsar la seta es un buen primer paso, pero no basta: cualquiera puede rearmarla. Falta bloquear la energía."],
+     ["Consigno la máquina: corto la energía, pongo mi candado y mi etiqueta y compruebo que no arranca","best","Correcto. Es el procedimiento de consignación (bloqueo y etiquetado): solo tú puedes quitar tu candado."],
+     ["Aviso por radio al jefe de turno y empiezo","bad","Avisar está bien, pero no impide que alguien ponga la máquina en marcha."]]},
+ {ph:0,t:"Comprobación visual y funcional",
+  ctx:"El operario del turno de noche cuenta que desde hace días se oía un ruido metálico en el rodillo y que el soporte estaba muy caliente al tocarlo. En el parte de engrase, la última anotación es de hace 4 meses.",
+  q:"¿Qué elemento falló probablemente primero?",
+  hint:"¿Qué pieza del soporte necesita grasa para no calentarse ni hacer ruido?",
+  o:[["El motor eléctrico, que se quemó","bad","Un motor quemado huele y salta la protección, pero no calienta el soporte del rodillo."],
+     ["El rodamiento, por falta de engrase","best","Correcto. El ruido metálico y el calor en el soporte son los síntomas típicos de un rodamiento seco. Al agarrotarse, forzó el eje hasta romperlo."],
+     ["La correa, que estaba floja","bad","Una correa floja patina y chirría, pero no calienta el soporte del rodamiento."],
+     ["La cinta, que iba demasiado rápida","bad","La velocidad no ha cambiado. El problema es de mantenimiento."]]},
+ {ph:0,t:"¿Es de primer nivel?",
+  ctx:"El jefe de mantenimiento quiere que el operario de la línea se encargue a partir de ahora de las tareas de primer nivel, para que esto no se repita.",
+  q:"¿Cuál de estas tareas SÍ es mantenimiento de primer nivel?",
+  hint:"Primer nivel = tareas sencillas, frecuentes y que no necesitan un taller.",
+  o:[["Fabricar un eje nuevo en el torno","bad","Es una reparación que necesita un taller y un técnico cualificado."],
+     ["Engrasar los soportes por el engrasador según el plan, y anotarlo en el parte","best","Correcto. Engrasar, limpiar y hacer comprobaciones visuales son tareas típicas de primer nivel."],
+     ["Cambiar el motorreductor completo","bad","Hace falta un técnico de mantenimiento: es una sustitución compleja."],
+     ["Rebobinar el motor eléctrico","bad","Es una tarea especializada que hace un taller externo."]]},
+ {ph:0,t:"Sacar el rodamiento viejo",
+  ctx:"El rodamiento dañado sigue clavado en el trozo de eje roto. Hay que sacarlo para ver su referencia (6205-2RS).",
+  q:"¿Con qué herramienta lo sacas?",
+  hint:"Hay una herramienta que se llama exactamente igual que lo que vas a hacer.",
+  o:[["Martillo y cincel","bad","Puedes dañar el eje y la pieza puede salir disparada. Es inseguro."],
+     ["Extractor de rodamientos (de garras)","best","Correcto. Las garras agarran el rodamiento y el husillo empuja contra el eje: sale recto y sin golpes."],
+     ["Prensa hidráulica del taller","mid","Es válido, pero tienes que desmontar el eje y llevarlo al taller. El extractor se usa en el sitio."],
+     ["Calentarlo con soplete hasta que salga","bad","Quema la grasa y las juntas, y es peligroso junto a la cinta."]]},
+ {ph:0,t:"Residuos del mantenimiento",
+  ctx:"Al limpiar el soporte has acabado con grasa vieja, trapos manchados y el rodamiento roto.",
+  q:"¿Qué haces con la grasa y los trapos?",
+  o:[["Al contenedor de basura general","bad","Son residuos contaminantes: no pueden ir a la basura general."],
+     ["Al contenedor de residuos peligrosos (trapos y absorbentes contaminados), separados del resto","best","Correcto. Hay que separarlos y entregarlos a un gestor autorizado. El rodamiento va a chatarra metálica."],
+     ["Por el desagüe con agua caliente","bad","Contamina el agua y está prohibido."],
+     ["Los dejo en el suelo para que los recoja limpieza","bad","Riesgo de resbalón, y el residuo queda sin gestionar."]]},
+ // ---------- FASE 1
+ {ph:1,type:"zonas",id:"torno",t:"Partes del torno",svg:tornoSVG,
+  cap:["ESQUEMA: Torno paralelo","VISTA: Frontal"],
+  ctx:"Vais a fabricar el eje nuevo en el torno del taller. Antes de empezar, identificad cada parte numerada.",
+  hint:"El contrapunto está en el extremo contrario al plato y apoya la punta de la pieza. La torreta es donde se sujeta la cuchilla.",
+  opts:["Bancada","Cabezal","Plato de garras","Carro","Torreta portaherramientas","Contrapunto","Luneta"],
+  zones:[
+   {n:1,a:"Contrapunto",why:"Se desplaza por la bancada y apoya el extremo libre de las piezas largas."},
+   {n:2,a:"Plato de garras",why:"Va en el husillo del cabezal: sujeta la pieza y la hace girar. El plato universal tiene 3 garras que se cierran a la vez (autocentrante)."},
+   {n:3,a:"Bancada",why:"Es la estructura sobre la que se apoya y desliza todo. Sus guías tienen que estar limpias y engrasadas."},
+   {n:4,a:"Torreta portaherramientas",why:"Sujeta las cuchillas y permite cambiar de herramienta girándola."},
+   {n:5,a:"Cabezal",why:"Contiene el husillo principal y la caja de velocidades (las palancas)."},
+   {n:6,a:"Carro",why:"Lleva la herramienta a lo largo de la pieza (carro longitudinal) y hacia el centro (carro transversal). El delantal tiene los volantes."}],
+  extraNote:"La luneta era una opción trampa: no aparece en el dibujo."},
+ {ph:1,type:"zonas",id:"fresa",t:"Partes de la fresadora",svg:fresaSVG,
+  cap:["ESQUEMA: Fresadora vertical","VISTA: Lateral"],
+  ctx:"El soporte se fabricará en la fresadora. Identificad cada parte numerada.",
+  hint:"La consola es el bloque que sube y baja por la columna llevando encima la mesa.",
+  opts:["Mesa","Columna","Mordaza","Consola","Husillo portafresas","Base","Contrapunto"],
+  zones:[
+   {n:1,a:"Mesa",why:"Se mueve longitudinalmente con el volante y tiene ranuras en T para fijar la mordaza o las bridas."},
+   {n:2,a:"Columna",why:"Es el cuerpo vertical: contiene el motor y la transmisión, y sirve de guía a la consola."},
+   {n:3,a:"Mordaza",why:"Es el utillaje que sujeta la pieza. Va atornillada a la mesa."},
+   {n:4,a:"Consola",why:"Sube y baja por la columna (eje Z) y lleva encima el carro transversal y la mesa."},
+   {n:5,a:"Husillo portafresas",why:"Gira y lleva la fresa. Está en el cabezal."},
+   {n:6,a:"Base",why:"Apoya la máquina en el suelo y suele contener el depósito de refrigerante."}],
+  extraNote:"El contrapunto era una opción trampa: es del torno, no de la fresadora."},
+ {ph:1,t:"La pieza vibra",
+  ctx:"El eje mide 200 mm de largo y sale bastante del plato. Al cilindrar, la punta vibra y deja marcas.",
+  q:"¿Qué haces?",
+  hint:"Mira la zona 1 del esquema del torno.",
+  o:[["Aprieto más fuerte las garras","bad","No arregla nada: el problema es que el otro extremo está en el aire."],
+     ["Apoyo el otro extremo con el contrapunto (con punto giratorio), después de hacer un punto de centro","best","Correcto. La pieza queda sujeta por los dos extremos y deja de flectar."],
+     ["Subo mucho la velocidad para que vibre menos","bad","Lo normal es que vibre más."],
+     ["Uso una luneta","mid","También sirve para piezas largas, pero para este eje es más rápido y sencillo usar el contrapunto."]]},
+ {ph:1,t:"La caja de velocidades",
+  ctx:"En el cabezal del torno hay unas palancas que cambian las revoluciones del plato.",
+  q:"¿Cómo llega el giro del motor al plato y para qué sirven esas palancas?",
+  o:[["El motor está pegado al plato y siempre gira igual","bad","No: entre el motor y el husillo está la transmisión."],
+     ["Por correas y engranajes; las palancas cambian la combinación de engranajes para elegir las rpm","best","Correcto. La caja de velocidades permite adaptar las rpm al diámetro y al material de la pieza."],
+     ["Por aire comprimido; las palancas regulan la presión","bad","Los tornos convencionales no funcionan con aire comprimido."],
+     ["Las palancas son solo para encender y apagar","bad","Para eso están el interruptor y el embrague o freno."]]},
+ {ph:1,t:"El refrigerante",
+  ctx:"El torno tiene una bomba que echa un líquido blanquecino (taladrina) sobre la herramienta.",
+  q:"¿Para qué sirve?",
+  o:[["Solo para limpiar la máquina al terminar","bad","Se usa mientras se corta."],
+     ["Para enfriar la herramienta y la pieza, lubricar el corte y arrastrar la viruta","best","Correcto. Así la herramienta dura más, el acabado es mejor y la pieza no se dilata por el calor."],
+     ["Solo para que la pieza no se oxide","mid","Es verdad que protege algo de la oxidación, pero esa no es su función principal."],
+     ["Para engrasar las guías de la bancada","bad","Las guías tienen su propio sistema de engrase, con aceite."]]},
+ {ph:1,t:"Riesgos en el torno",
+  ctx:"Vas a ponerte a tornear.",
+  q:"¿Cuál de estas normas es correcta?",
+  o:[["Uso guantes gruesos para no cortarme con la viruta","bad","Con la pieza girando, un guante puede engancharse y arrastrar la mano. No se usan guantes con la pieza en movimiento."],
+     ["Gafas de protección, ropa ajustada, pelo recogido y nada de guantes con la pieza girando","best","Correcto. El riesgo principal del torno es el atrapamiento, y la viruta puede saltar a los ojos."],
+     ["Me quito las gafas para ver mejor la medida","bad","La viruta caliente puede saltar a los ojos."],
+     ["Quito la viruta con la mano mientras gira","bad","Se quita con un gancho o un cepillo y con la máquina parada."]]},
+ // ---------- FASE 2
+ {ph:2,t:"¿Qué proceso para el eje?",
+  ctx:"El eje es cilíndrico, con varios diámetros, una rosca y una ranura para la chaveta. Solo necesitamos 1 unidad.",
+  q:"¿Con qué tipo de proceso lo fabricas?",
+  o:[["Conformado en una plegadora","bad","La plegadora dobla chapa, no fabrica ejes."],
+     ["Arranque de viruta: torno (y fresadora para el chavetero)","best","Correcto. Es una pieza de revolución: se hace en el torno a partir de barra redonda."],
+     ["Electroerosión","bad","Es un procedimiento especial, lentísimo y caro para esto."],
+     ["Fundición en molde","bad","Hacer un molde para 1 sola pieza no compensa, y la pieza saldría sin la precisión necesaria."]]},
+ {ph:2,t:"La tapa protectora",
+  ctx:"La tapa que cubre la transmisión, una chapa de acero de 2 mm doblada en forma de U, ha quedado aplastada.",
+  q:"¿Cómo fabricas una nueva?",
+  o:[["Fresándola a partir de un bloque macizo","bad","Tiraríamos casi todo el material en virutas. Para chapa no tiene sentido."],
+     ["Conformado: cortar la chapa en la cizalla y doblarla en la plegadora","best","Correcto. Es la forma más rápida y barata de fabricar piezas de chapa."],
+     ["En el torno","bad","Una pieza plana doblada no es de revolución."],
+     ["Soldando trozos de chapa","mid","Se puede hacer, pero es más lento y queda peor que plegarla."]]},
+ {ph:2,t:"La matriz rota",
+  ctx:"Con el golpe también se ha roto la matriz de la troqueladora de etiquetas. Es una pieza de acero templado (muy duro) con una cavidad interior de forma complicada.",
+  q:"¿Con qué proceso se fabrica una matriz así?",
+  hint:"Es tan duro que las herramientas normales no lo cortan bien.",
+  o:[["En el torno convencional","bad","La cavidad no es de revolución, y el acero templado destroza la herramienta."],
+     ["Procedimiento especial: electroerosión","best","Correcto. La electroerosión elimina material con chispas eléctricas, así que da igual lo duro que sea, y permite formas complejas."],
+     ["En la plegadora","bad","La plegadora solo dobla chapa."],
+     ["Con lima y taladro a mano","bad","Imposible conseguir así la precisión de una matriz, y menos en acero templado."]]},
+ {ph:2,t:"¿Y si fueran 5.000?",
+  ctx:"La empresa va a montar 20 líneas iguales y necesitará 5.000 soportes al año.",
+  q:"¿Cómo cambiaría el proceso del soporte?",
+  hint:"Cuando hay muchas piezas, compensa hacer un molde aunque sea caro.",
+  o:[["Igual que ahora: fresar cada uno desde un bloque macizo","mid","Funciona, pero se tira mucho material y tiempo en cada pieza. Con tantas piezas sale muy caro."],
+     ["Fundir la forma en un molde y mecanizar solo las zonas funcionales (base, alojamiento, agujeros)","best","Correcto. El molde se amortiza entre muchas piezas, y solo se mecaniza lo que necesita precisión."],
+     ["Imprimirlos en 3D en plástico","bad","El plástico no aguanta la carga ni la temperatura del rodamiento."],
+     ["Hacerlos a mano con lima","bad","Imposible con esa cantidad y esa calidad."]]},
+ // ---------- FASE 3
+ {ph:3,type:"zonas",id:"eje",t:"Operaciones del eje",svg:ejeSVG,
+  cap:["PIEZA: Eje rodillo motriz C-03","MATERIAL: Acero, barra Ø35","CANT.: 1"],
+  ctx:"Este es el plano del eje nuevo. Para cada zona numerada, elige la operación con la que se obtiene.",
+  hint:"La zona 6 es el agujerito del extremo para el contrapunto. La zona 7 es una ranura alargada que NO se hace en el torno.",
+  opts:["Refrentado","Cilindrado","Ranurado","Roscado","Chaflanado","Taladrado de centrado","Fresado de chavetero (en fresadora)"],
+  zones:[
+   {n:1,a:"Refrentado",why:"La cara frontal se deja plana y perpendicular al eje."},
+   {n:2,a:"Roscado",why:"M20 = rosca métrica de 20 mm; se rosca en el torno."},
+   {n:3,a:"Ranurado",why:"La garganta de salida de rosca se hace con una cuchilla de ranurar."},
+   {n:4,a:"Cilindrado",why:"Se reduce el diámetro de la barra (Ø35) a Ø30."},
+   {n:5,a:"Chaflanado",why:"Un bisel en la arista, para que no corte y para que el rodamiento entre bien."},
+   {n:6,a:"Taladrado de centrado",why:"El punto de centro sirve para apoyar el contrapunto."},
+   {n:7,a:"Fresado de chavetero (en fresadora)",why:"Es una ranura plana y alargada: se hace con una fresa de mango en la fresadora."}]},
+ {ph:3,type:"zonas",id:"eje",t:"Herramientas para el eje",svg:ejeSVG,
+  cap:["PIEZA: Eje rodillo motriz C-03","¿CON QUÉ HERRAMIENTA?"],
+  ctx:"Ya sabéis qué operación va en cada zona. Ahora elegid con qué herramienta se hace cada una.",
+  hint:"Con la misma cuchilla se puede cilindrar, refrentar y hacer chaflanes. La rosca y la garganta necesitan su propia cuchilla, con la forma del perfil.",
+  opts:["Cuchilla de cilindrar y refrentar","Cuchilla de ranurar (tronzar)","Cuchilla de roscar (perfil 60°)","Broca de centros","Fresa de mango (en fresadora)","Fresa de planear"],
+  zones:[
+   {n:1,a:"Cuchilla de cilindrar y refrentar",why:"La misma cuchilla de punta refrenta la cara avanzando hacia el centro."},
+   {n:2,a:"Cuchilla de roscar (perfil 60°)",why:"La rosca métrica tiene un perfil de 60°: la cuchilla tiene esa misma forma."},
+   {n:3,a:"Cuchilla de ranurar (tronzar)",why:"Es una cuchilla estrecha que entra en recto y deja la garganta del ancho de la cuchilla."},
+   {n:4,a:"Cuchilla de cilindrar y refrentar",why:"Avanzando paralela al eje, reduce el diámetro."},
+   {n:5,a:"Cuchilla de cilindrar y refrentar",why:"El chaflán se hace con la misma cuchilla, aprovechando su ángulo, o girando el charriot a 45°."},
+   {n:6,a:"Broca de centros",why:"Se monta en un portabrocas en el contrapunto y hace el punto de centro de 60°."},
+   {n:7,a:"Fresa de mango (en fresadora)",why:"Una fresa de mango del ancho de la chaveta (8 mm) hace el chavetero."}],
+  extraNote:"La fresa de planear era una opción trampa: no se usa en el eje."},
+ {ph:3,type:"orden",t:"Orden de las operaciones",
+  ctx:"La barra ya está en el plato. Ordenad las operaciones del eje, de la primera a la última, con las flechas.",
+  hint:"Sin una cara plana no se puede centrar. Sin centrar no se puede apoyar el contrapunto para cilindrar. La rosca se deja para el final, para no estropearla.",
+  items:["Refrentar la cara","Taladrar el punto de centro","Cilindrar los diámetros","Ranurar la garganta","Chaflanar las aristas","Roscar M20","Fresar el chavetero (en la fresadora)"],
+  accept:[[0,1,2,3,4,5,6],[0,1,2,4,3,5,6]],
+  why:"Refrentar → centrar → cilindrar (con el contrapunto apoyado) → garganta y chaflanes (en cualquier orden) → roscar al final en el torno → chavetero en la fresadora. Refrentar crea la cara de referencia, el punto de centro permite apoyar el contrapunto, y la rosca va al final porque es la zona más delicada."},
+ {ph:3,t:"Repaso del eje",
+  ctx:"Mirando el plano del eje: hay operaciones en el torno y una en la fresadora.",
+  q:"¿Por qué el chavetero (zona 7) no se hace en el torno?",
+  o:[["Porque en el torno la pieza gira, y para una ranura plana a lo largo del eje la pieza tiene que estar quieta mientras gira la herramienta","best","Correcto. Esa es la diferencia básica entre el torno (gira la pieza) y la fresadora (gira la herramienta)."],
+     ["Porque el torno no puede cortar acero","bad","El torno corta acero sin problema."],
+     ["Porque el chavetero se hace a mano siempre","bad","Se mecaniza en la fresadora o en una mortajadora."],
+     ["Sí se hace en el torno, con la cuchilla de ranurar","bad","La cuchilla de ranurar hace gargantas circulares, como la zona 3, no ranuras alargadas."]]},
+ // ---------- FASE 4
+ {ph:4,type:"zonas",id:"sop",t:"Operaciones del soporte",svg:soporteSVG,
+  cap:["PIEZA: Soporte rodamiento 6205","MATERIAL: Fundición gris","MEDIDAS: 120 × 80 × 60","CANT.: 1"],
+  ctx:"Vista frontal del soporte del rodamiento. Para cada zona numerada, elige la operación de fresadora con la que se obtiene. Las líneas discontinuas son agujeros ocultos.",
+  hint:"La base (1) es la superficie grande de apoyo. El agujero grande (6) ya existe en el bruto y hay que dejarlo a la medida exacta.",
+  opts:["Planeado","Escuadrado","Ranurado","Taladrado","Roscado con macho","Mandrinado"],
+  zones:[
+   {n:1,a:"Planeado",why:"La base de apoyo es una superficie grande y plana: se planea con una fresa de planear."},
+   {n:2,a:"Escuadrado",why:"Las caras laterales se fresan a 90° respecto a la base."},
+   {n:3,a:"Ranurado",why:"Es la ranura de 20 × 5 de la base, que sirve de guía para centrar el soporte en el bastidor."},
+   {n:4,a:"Taladrado",why:"Los agujeros pasantes Ø11 son para los tornillos de fijación: se hacen con broca."},
+   {n:5,a:"Roscado con macho",why:"M6 = rosca interior para el engrasador: primero se taladra y luego se pasa el macho."},
+   {n:6,a:"Mandrinado",why:"El alojamiento del rodamiento se agranda y se afina con una barra de mandrinar."}]},
+ {ph:4,type:"zonas",id:"sop",t:"Herramientas para el soporte",svg:soporteSVG,
+  cap:["PIEZA: Soporte rodamiento 6205","¿CON QUÉ HERRAMIENTA?"],
+  ctx:"Ahora elegid la herramienta para cada zona del soporte.",
+  hint:"Para las superficies grandes, un plato de plaquitas. Para las caras laterales y las ranuras, una fresa de mango. Los agujeros roscados necesitan dos herramientas.",
+  opts:["Fresa de planear (plato de plaquitas)","Fresa de mango","Broca","Broca + macho de roscar","Barra de mandrinar","Cuchilla de roscar (torno)"],
+  zones:[
+   {n:1,a:"Fresa de planear (plato de plaquitas)",why:"Su gran diámetro deja la base plana en pocas pasadas."},
+   {n:2,a:"Fresa de mango",why:"Corta con el lateral (fresado periférico) y deja la cara a 90°."},
+   {n:3,a:"Fresa de mango",why:"Una fresa de mango de 20 mm, o varias pasadas con una más pequeña, abre la ranura."},
+   {n:4,a:"Broca",why:"Agujeros pasantes de Ø11 para los tornillos."},
+   {n:5,a:"Broca + macho de roscar",why:"Para M6, primero se taladra a Ø5 y luego se pasa el macho M6."},
+   {n:6,a:"Barra de mandrinar",why:"En el cabezal de mandrinar: se ajusta la cuchilla poco a poco hasta llegar a Ø52."}],
+  extraNote:"La cuchilla de roscar es del torno: era una opción trampa."},
+ // ---------- FASE 5 (extra)
+ {ph:5,t:"Marcas de vibración",
+  ctx:"Otro eje del taller sale con marcas onduladas en el centro. Estaba sujeto solo en el plato y sobresalía 180 mm.",
+  q:"¿Cuál es la causa y cómo se corrige?",
+  o:[["La herramienta está demasiado afilada; hay que desafilarla","bad","Una herramienta afilada corta mejor y vibra menos."],
+     ["La pieza está en voladizo; hay que apoyarla con el contrapunto y reducir lo que sobresale","best","Correcto. Una pieza larga sin apoyo flecta y vibra con el corte."],
+     ["Falta taladrina; hay que abrir más el grifo","bad","El refrigerante no evita las vibraciones."],
+     ["El material es malo; hay que cambiar de barra","bad","El material no produce marcas onduladas."]]},
+ {ph:5,t:"La pieza sale cónica",
+  ctx:"Al cilindrar entre el plato y el contrapunto, el diámetro junto al contrapunto mide 0,2 mm más que junto al plato.",
+  q:"¿Cuál es la causa más probable?",
+  hint:"Si el extremo del contrapunto no está en la misma línea que el eje del husillo...",
+  o:[["El contrapunto está desplazado: no está alineado con el eje del cabezal","best","Correcto. Hay que alinear el contrapunto (moviéndolo transversalmente) y repetir la medida."],
+     ["Las garras del plato están flojas","bad","Unas garras flojas producirían excentricidad o que la pieza se suelte, no una conicidad regular."],
+     ["La cuchilla se va desgastando durante la pasada","mid","El desgaste también puede dar algo de conicidad en pasadas largas, pero 0,2 mm en un eje corto apunta al contrapunto."],
+     ["La velocidad de giro es demasiado alta","bad","La velocidad influye en el acabado, no en la conicidad."]]},
+ {ph:5,t:"Mal acabado en el planeado",
+  ctx:"Al planear la base del soporte, la superficie sale rugosa y con rebabas, la fresa chirría y se calienta. Antes cortaba bien.",
+  q:"¿Qué ha pasado?",
+  o:[["La fresa está desgastada: hay que cambiar o girar las plaquitas","best","Correcto. Los síntomas clásicos del desgaste son el mal acabado, las rebabas, el ruido y el calor."],
+     ["La mordaza está poco apretada","mid","Produciría vibración y mal acabado, pero no explica el calor ni que antes cortara bien."],
+     ["La fundición es de mala calidad","bad","El material no ha cambiado entre una pieza y otra."],
+     ["Hay demasiada taladrina","bad","El exceso de refrigerante no produce rebabas ni calor."]]},
+ {ph:5,t:"La tuerca no entra",
+  ctx:"La tuerca M20 no entra en la rosca del eje: se queda bloqueada después de media vuelta.",
+  q:"¿Qué haces?",
+  o:[["Dar más pasadas con la cuchilla de roscar hasta que entre, comprobando con la tuerca o con una galga","best","Correcto. Si la tuerca no entra, la rosca está poco profunda. Como la pieza no se ha soltado del plato, se repasa sin perder la sincronización."],
+     ["Meter la tuerca a martillazos","bad","Se destrozan los filetes de la rosca y de la tuerca."],
+     ["Comprobar si la tuerca es de paso fino (M20 × 1,5) y la rosca de paso normal (M20 × 2,5)","mid","Es buena idea comprobarlo, porque el paso tiene que coincidir. Pero lo más habitual es que falte profundidad."],
+     ["Hacer un chaflán más grande","bad","El chaflán facilita la entrada, pero no arregla una rosca poco profunda."]]},
+ // ---------- FASE 6
+ {ph:6,t:"Devolver la línea a producción",
+  ctx:"El eje y el soporte están montados, y el rodamiento nuevo está engrasado. El jefe de turno quiere arrancar ya.",
+  q:"¿Qué haces antes de dar la línea por buena?",
+  o:[["Arranco a plena carga directamente, que vamos tarde","bad","Si algo está mal montado, rompes otra vez."],
+     ["Recojo las herramientas, pongo las protecciones, quito mi candado, arranco en vacío y vigilo el ruido y la temperatura; después lo anoto en el parte","best","Correcto. Así se cierra bien una intervención: con seguridad, con una comprobación funcional y dejando registro."],
+     ["Le pido a un compañero que quite mi candado mientras me voy a desayunar","bad","El candado de consignación solo lo quita quien lo puso."],
+     ["Arranco en vacío pero sin poner las protecciones, para ver mejor","bad","Nunca se pone en marcha una máquina sin sus protecciones."]]},
+ {ph:6,type:"candado",t:"El cuadro eléctrico"}
+];
+
+/* ================= CONFIGURACIÓN (profesor) ================= */
+const DEF_CFG={ph:[1,1,1,1,1,0],hints:1,lock:1};
+function parseCfg(){
+  const h=(location.hash||"").replace("#","");
+  const m=h.match(/^cfg-([01]{6})-h([01])-l([01])$/);
+  if(!m)return JSON.parse(JSON.stringify(DEF_CFG));
+  return {ph:m[1].split("").map(Number),hints:+m[2],lock:+m[3]};
+}
+const cfgToHash=c=>`cfg-${c.ph.join("")}-h${c.hints}-l${c.lock}`;
+let CFG=parseCfg();
+const phOn=ph=>ph>=6||CFG.ph[ph]===1;
+function activeQ(){return Q.filter(q=>phOn(q.ph)&&(q.type!=="candado"||CFG.lock))}
+function activePhases(){return PHASES.map((p,i)=>i).filter(phOn)}
+function lockCode(){return activePhases().filter(i=>PHASES[i].clue).map(i=>PHASES[i].clue.d).join("")}
+
+/* ================= ESTADO ================= */
+let S, AQ;
+function fresh(){return {i:-1,pts:0,pen:0,start:null,elapsed:0,log:[],team:"",done:false,seen:[],clues:[],hintUsed:0,lockTries:0,cfg:cfgToHash(CFG)}}
+S=fresh();AQ=activeQ();
+const $=id=>document.getElementById(id);
+function fmt(m){const h=Math.floor(m/60),mm=Math.floor(m%60);return String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0")}
+function totalMin(){return S.elapsed+((S.start&&!S.done)?(Date.now()-S.start)/60000:0)+S.pen}
+function updHUD(){const m=totalMin();$("tParo").textContent=fmt(m);$("tCoste").textContent=Math.round(m*COST_MIN).toLocaleString("es-ES")+" €";$("tPts").textContent=S.pts}
+setInterval(updHUD,1000);
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
+const KEY="lineaParadaC03_v3";
+function save(){try{const c={...S,elapsed:S.elapsed+(S.start&&!S.done?(Date.now()-S.start)/60000:0),start:null};localStorage.setItem(KEY,JSON.stringify(c));toast("Partida guardada en este navegador")}catch(e){toast("No se ha podido guardar en este navegador")}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+$("btnSave").onclick=save;
+function rules(){
+  $("rules").innerHTML=`Respuesta óptima: <b>+100 pts</b>.<br>Aceptable: <b>+50 pts</b> y +5 min de paro.<br>Errónea: <b>0 pts</b> y +10 min de paro.<br>${CFG.hints?'Pedir una pista: <b>+2 min</b> de paro.<br>':'Pistas desactivadas por el profesor.<br>'}En los dibujos y en el orden: puntos según los aciertos y +2 min por cada fallo.<br>${CFG.lock?'Código del candado erróneo: <b>+5 min</b> y el candado da 25 pts menos (de 100 a un mínimo de 25).<br>':''}Cada minuto parado cuesta <b>300 €</b>. El reloj real también cuenta.`;
+  $("clueCard").style.display=CFG.lock?"":"none";
+}
+function renderClues(){
+  const ol=$("clues");
+  ol.innerHTML=S.clues.length?S.clues.map(i=>`<li>${PHASES[i].clue.txt}</li>`).join(""):'<li class="note" style="list-style:none;margin-left:-18px">Todavía no tenéis ningún enigma.</li>';
+}
+function steps(cur){const ap=activePhases();return '<div class="steps">'+ap.map(k=>`<i class="${k<cur?'done':k===cur?'cur':''}" title="${PHASES[k].n}"></i>`).join("")+'</div>'}
+function phaseNum(ph){return activePhases().indexOf(ph)+1}
+
+/* ================= PANTALLAS ================= */
+function intro(){
+  AQ=activeQ();rules();renderClues();
+  const sv=load();
+  const ap=activePhases();
+  $("stage").innerHTML=`
+   <div class="phase">Aviso de avería · 06:40</div>
+   <h1>La cinta C-03 está parada</h1>
+   <p>Se ha roto el eje del rodillo motriz y el soporte del rodamiento ha quedado dañado. Sois el equipo de mantenimiento: tenéis que <b>trabajar con seguridad, conocer las máquinas, elegir el proceso, interpretar los planos y elegir las herramientas</b> para volver a arrancar la línea.</p>
+   <div class="ctx">Cada minuto de paro cuesta <b>${COST_MIN} €</b>. El reloj empieza cuando pulséis "Empezar". Las decisiones equivocadas suman minutos, porque toca repetir trabajo.${CFG.lock?' Al final de cada fase conseguiréis un <b>enigma</b>: su respuesta es un dígito del código del cuadro eléctrico. Sin el código, la línea no arranca.':''}</div>
+   <p><b>${AQ.length} retos</b> en ${ap.length} fases: ${ap.map(i=>PHASES[i].n).join(" · ")}.</p>
+   <label for="team" class="note">Nombre del equipo o del alumno (aparecerá en la clasificación)</label><br>
+   <input type="text" id="team" placeholder="Equipo 1" style="margin-top:6px">
+   <div class="row"><button class="btn" id="go" type="button">Empezar</button>
+   ${sv&&!sv.done&&sv.i>=0&&sv.cfg===cfgToHash(CFG)?'<button class="btn ghost" id="resume" type="button">Continuar partida guardada</button>':''}</div>`;
+  $("go").onclick=()=>{S=fresh();S.team=($("team").value||"").trim();S.start=Date.now();S.i=0;renderClues();render()};
+  const r=$("resume");if(r)r.onclick=()=>{S=sv;S.start=Date.now();renderClues();render()};
+  updHUD();
+}
+function phaseIntro(ph){
+  const p=PHASES[ph];
+  $("stage").innerHTML=`${steps(ph)}<div class="phase">Fase ${phaseNum(ph)} de ${activePhases().length} · ${p.ud}</div>
+   <h2>${p.n}</h2><div class="learn"><b>Lo que necesitas saber</b><ul>${p.learn.map(l=>`<li>${l}</li>`).join("")}</ul></div>
+   <div class="row"><button class="btn" id="ok" type="button">Entendido, vamos</button></div>`;
+  $("ok").onclick=()=>{S.seen.push(ph);render()};$("ok").focus();
+}
+function phaseClue(ph){
+  const c=PHASES[ph].clue;
+  $("stage").innerHTML=`${steps(ph+0.5)}<div class="phase">Fase ${phaseNum(ph)} superada</div>
+   <h2>🔒 Enigma para el candado</h2>
+   <div class="panelbox"><p style="font-size:18px;margin:0">${c.txt}</p><p class="note" style="margin:10px 0 0">La respuesta es un solo dígito. Apuntadlo: lo necesitaréis al final. El enigma queda guardado en la libreta del lateral.</p></div>
+   <div class="row"><button class="btn" id="ok" type="button">Apuntado, seguimos</button></div>`;
+  $("ok").onclick=()=>{S.i++;render();window.scrollTo({top:0,behavior:"smooth"})};$("ok").focus();
+}
+function lastOfPhase(idx){const q=AQ[idx],n=AQ[idx+1];return !n||n.ph!==q.ph}
+
+function render(){
+  if(S.i>=AQ.length)return finish();
+  const q=AQ[S.i];
+  if(!S.seen.includes(q.ph))return phaseIntro(q.ph);
+  if(q.type==="candado")return renderLock(q);
+  const hintBtn=(CFG.hints&&q.hint)?'<button class="btn ghost small" id="hb" type="button">Pista (+2 min)</button>':'';
+  let h=`${steps(q.ph)}<div class="phase">Fase ${phaseNum(q.ph)} · ${PHASES[q.ph].n} · Reto ${S.i+1}/${AQ.length}</div><h2>${q.t}</h2><div class="ctx">${q.ctx}</div>`;
+  if(q.type==="zonas"){
+    h+=`<div class="paper">${q.svg()}<div class="cap">${q.cap.map(c=>`<span>${c}</span>`).join("")}</div></div>
+      <div class="zones">${q.zones.map(z=>`<label class="zone"><span class="n">${z.n}</span><select data-n="${z.n}" aria-label="Zona ${z.n}"><option value="">— elige —</option>${q.opts.map(o=>`<option>${o}</option>`).join("")}</select></label>`).join("")}</div>
+      <div class="row"><button class="btn" id="chk" type="button">Comprobar</button>${hintBtn}</div>`;
+  } else if(q.type==="orden"){
+    if(!q._shuf){q._shuf=shuffleNotSorted(q.items.length)}
+    h+=`<ol class="order" id="ord"></ol><div class="row"><button class="btn" id="chk" type="button">Comprobar orden</button>${hintBtn}</div>`;
+  } else {
+    h+=`<p><b>${q.q}</b></p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${String.fromCharCode(65+k)}. ${o[0]}</button>`).join("")}</div>
+      ${hintBtn?`<div class="row" style="margin-top:12px">${hintBtn}</div>`:''}`;
+  }
+  h+=`<div class="hint" id="hint">💡 ${q.hint||""}</div><div class="fb" id="fb"></div><div class="row"><button class="btn" id="next" type="button" hidden>Siguiente</button></div>`;
+  $("stage").innerHTML=h;
+  const hb=$("hb");if(hb)hb.onclick=()=>{S.pen+=HINT_PEN;S.hintUsed++;$("hint").classList.add("show");hb.disabled=true;updHUD()};
+  if(q.type==="zonas"){
+    document.querySelectorAll(".zone select").forEach(s=>{
+      const co=document.getElementById(`co-${q.id}-${s.dataset.n}`);
+      const on=()=>co&&co.classList.add("on"),off=()=>co&&co.classList.remove("on");
+      s.addEventListener("focus",on);s.addEventListener("blur",off);
+      s.closest(".zone").addEventListener("mouseenter",on);
+      s.closest(".zone").addEventListener("mouseleave",()=>{if(document.activeElement!==s)off()});
+    });
+    $("chk").onclick=()=>checkZonas(q);
+  } else if(q.type==="orden"){
+    S._ord=S._ord&&S._ord.qi===S.i?S._ord:{qi:S.i,arr:q._shuf.slice()};
+    drawOrder(q,false);
+    $("chk").onclick=()=>checkOrder(q);
+  } else document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(q,+b.dataset.k));
+  $("next").onclick=next;
+}
+function next(){
+  const q=AQ[S.i];
+  if(CFG.lock&&PHASES[q.ph].clue&&lastOfPhase(S.i)&&!S.clues.includes(q.ph)){S.clues.push(q.ph);renderClues();return phaseClue(q.ph)}
+  S.i++;render();window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffleNotSorted(n){let a;do{a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.every((v,i)=>v===i));return a}
+function drawOrder(q,locked,marks){
+  const arr=S._ord.arr,ol=$("ord");
+  ol.innerHTML=arr.map((it,p)=>`<li class="${marks?marks[p]:''}"><span class="pos">${p+1}.</span><span class="txt">${q.items[it]}</span><button type="button" data-p="${p}" data-d="-1" aria-label="Subir" ${locked||p===0?'disabled':''}>▲</button><button type="button" data-p="${p}" data-d="1" aria-label="Bajar" ${locked||p===arr.length-1?'disabled':''}>▼</button></li>`).join("");
+  if(!locked)ol.querySelectorAll("button").forEach(b=>b.onclick=()=>{const p=+b.dataset.p,d=+b.dataset.d;[arr[p],arr[p+d]]=[arr[p+d],arr[p]];drawOrder(q,false);const nb=ol.querySelector(`button[data-p="${p+d}"][data-d="${d}"]`)||ol.querySelector(`button[data-p="${p+d}"]`);if(nb)nb.focus()});
+}
+function showFb(grade,head,body){
+  const fb=$("fb");fb.className="fb show "+(grade==="best"?"good":grade);fb.innerHTML=`<b>${head}</b>${body}`;
+  const hb=$("hb");if(hb)hb.disabled=true;
+  $("next").hidden=false;$("next").focus();updHUD();
+}
+function answer(q,k){
+  const bs=document.querySelectorAll(".opt");bs.forEach(b=>b.disabled=true);
+  const g=q.o[k][1];bs[k].classList.add("sel",g==="best"?"good":g);
+  if(g!=="best")bs[q.o.findIndex(o=>o[1]==="best")].classList.add("best");
+  const pts=g==="best"?P.best:g==="mid"?P.mid:0,pen=g==="best"?0:PEN[g];
+  S.pts+=pts;S.pen+=pen;S.log.push({t:q.t,g,c:q.o[k][0]});
+  showFb(g,g==="best"?`Correcto · +${pts} pts`:g==="mid"?`Aceptable · +${pts} pts · +${pen} min de paro`:`Incorrecto · +${pen} min de paro`,q.o[k][2]);
+}
+function gradeFrac(ok,n){return ok===n?"best":ok>=n/2?"mid":"bad"}
+function checkZonas(q){
+  const sels=[...document.querySelectorAll(".zone select")];
+  if(sels.some(s=>!s.value)){toast("Elegid una respuesta para todas las zonas");return}
+  let ok=0;const lines=[];
+  q.zones.forEach((z,i)=>{const s=sels[i],good=s.value===z.a;if(good)ok++;s.disabled=true;s.closest(".zone").classList.add(good?"good":"bad");
+    lines.push(`<li>${good?"✅":"❌"} <strong>${z.n}: ${z.a}</strong>${good?"":` (elegisteis: ${s.value})`} — ${z.why}</li>`)});
+  $("chk").disabled=true;
+  const n=q.zones.length,wrong=n-ok,pts=Math.round(P.best*ok/n),pen=wrong*ZONE_PEN,g=gradeFrac(ok,n);
+  S.pts+=pts;S.pen+=pen;S.log.push({t:q.t,g,c:`${ok} de ${n} correctas`});
+  showFb(g,`${ok} de ${n} correctas · +${pts} pts${pen?` · +${pen} min de paro`:""}`,`<ul>${lines.join("")}</ul>${q.extraNote?`<p class="note" style="color:inherit;margin:8px 0 0">${q.extraNote}</p>`:""}`);
+}
+function checkOrder(q){
+  const arr=S._ord.arr;
+  let best=null,bestOk=-1;
+  q.accept.forEach(a=>{const ok=a.filter((v,i)=>arr[i]===v).length;if(ok>bestOk){bestOk=ok;best=a}});
+  const marks=arr.map((v,i)=>v===best[i]?"good":"bad");
+  drawOrder(q,true,marks);$("chk").disabled=true;
+  const n=arr.length,wrong=n-bestOk,pts=Math.round(P.best*bestOk/n),pen=wrong*ZONE_PEN,g=gradeFrac(bestOk,n);
+  S.pts+=pts;S.pen+=pen;S.log.push({t:q.t,g,c:`${bestOk} de ${n} en su sitio`});
+  showFb(g,`${bestOk} de ${n} en su sitio · +${pts} pts${pen?` · +${pen} min de paro`:""}`,`<p style="margin:4px 0">Orden correcto:</p><ol>${best.map(i=>`<li>${q.items[i]}</li>`).join("")}</ol><p style="margin:8px 0 0">${q.why}</p>`);
+}
+function renderLock(q){
+  const code=lockCode(),n=code.length;
+  $("stage").innerHTML=`${steps(q.ph)}<div class="phase">Último paso · Reto ${S.i+1}/${AQ.length}</div>
+   <h2>🔒 ${q.t}</h2>
+   <div class="ctx">Todo está montado y comprobado, pero el cuadro eléctrico de la línea tiene un candado de ${n} dígitos. Usad las respuestas a los enigmas de la libreta, en orden.</div>
+   <div class="panelbox"><div class="lock" id="lock">${[...Array(n)].map((_,i)=>`<input inputmode="numeric" maxlength="1" aria-label="Dígito ${i+1}" data-i="${i}">`).join("")}</div>
+   <button class="btn" id="open" type="button">Abrir el cuadro</button><p class="note" id="lockMsg" style="margin:12px 0 0">Cada intento fallido suma ${LOCK_PEN} minutos de paro y resta 25 puntos al premio del candado.</p></div>
+   <div class="learn" style="margin-top:18px"><b>📝 Recordatorio: los enigmas, en orden</b>
+   <ol style="margin:8px 0 0;padding-left:22px">${activePhases().filter(i=>PHASES[i].clue).map((i,k)=>`<li style="margin:6px 0"><span class="note" style="font-family:var(--mono)">Dígito ${k+1} · ${PHASES[i].n}</span><br>${PHASES[i].clue.txt}</li>`).join("")}</ol></div>
+   <div class="fb" id="fb"></div><div class="row"><button class="btn" id="next" type="button" hidden>Arrancar la línea</button></div>`;
+  const ins=[...document.querySelectorAll("#lock input")];
+  ins.forEach((inp,i)=>{
+    inp.addEventListener("input",()=>{inp.value=inp.value.replace(/\D/g,"").slice(-1);inp.classList.remove("good","bad");if(inp.value&&ins[i+1])ins[i+1].focus()});
+    inp.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!inp.value&&ins[i-1])ins[i-1].focus();if(e.key==="Enter")$("open").click()});
+  });
+  ins[0].focus();
+  $("open").onclick=()=>{
+    const v=ins.map(x=>x.value).join("");
+    if(v.length<n){toast("Faltan dígitos");return}
+    if(v===code){
+      ins.forEach(x=>{x.classList.add("good");x.disabled=true});$("open").disabled=true;
+      const pts=Math.max(25,P.best-25*S.lockTries);S.pts+=pts;
+      S.log.push({t:q.t,g:S.lockTries===0?"best":"mid",c:`Código correcto${S.lockTries?` tras ${S.lockTries} intento(s) fallido(s)`:" a la primera"}`});
+      $("lamp").classList.add("green");
+      showFb(S.lockTries===0?"best":"mid",`¡Cuadro abierto! · +${pts} pts`,"La línea tiene corriente. Ya podéis arrancar.");
+      $("next").onclick=()=>{S.i++;render()};
+    } else {
+      S.lockTries++;S.pen+=LOCK_PEN;updHUD();
+      ins.forEach((x,i)=>{x.classList.remove("good","bad");x.classList.add(x.value===code[i]?"good":"bad")});
+      $("lockMsg").innerHTML=`<span style="color:var(--bad)">Código incorrecto (+${LOCK_PEN} min).</span> Los dígitos en verde están bien; revisad los rojos.`;
+    }
+  };
+}
+function finish(){
+  S.elapsed+=S.start?(Date.now()-S.start)/60000:0;S.start=null;S.done=true;
+  const max=AQ.length*P.best,nota=S.pts/max*10,m=totalMin(),cost=Math.round(m*COST_MIN);
+  $("lamp").classList.add("green");
+  const v=nota>=8?"¡Línea en marcha! Trabajo de profesional.":nota>=5?"Línea en marcha, pero los retrabajos han encarecido el paro.":"La línea ha arrancado, pero con riesgo de volver a pararse. Repasad las fases con más fallos.";
+  const c=g=>S.log.filter(l=>l.g===g).length;
+  const rcode=makeCode(S.team,nota,m);
+  $("stage").innerHTML=`${steps(99)}<div class="phase">Línea liberada</div>
+   <h1>${S.team?esc(S.team)+": ":""}resultado</h1><p>${v}</p>
+   <div class="panelbox" style="margin:16px 0"><div class="note" style="text-transform:uppercase;letter-spacing:.08em">Código de resultado para el profesor</div>
+   <div style="font-family:var(--mono);font-size:28px;color:var(--amber);margin:8px 0;word-break:break-all" id="rcode">${rcode}</div>
+   <button class="btn small" id="copyCode" type="button">Copiar código</button><p class="note" style="margin:10px 0 0">Enviádselo a vuestro profesor tal cual. Si se cambia una sola letra, deja de ser válido.</p></div>
+   <div class="grid3">
+    <div class="stat"><small>Nota</small><strong class="big">${nota.toFixed(1)}</strong></div>
+    <div class="stat"><small>Tiempo de paro</small><strong class="big" style="font-size:30px">${fmt(m)}</strong><div class="note">${S.pen} min por retrabajos, pistas y candado</div></div>
+    <div class="stat"><small>Coste del paro</small><strong class="big" style="font-size:30px">${cost.toLocaleString("es-ES")} €</strong></div>
+   </div>
+   <p class="note">${S.pts} de ${max} puntos · ${c("best")} óptimas · ${c("mid")} aceptables · ${c("bad")} erróneas · ${S.hintUsed} pistas usadas</p>
+   <h2 style="margin-top:20px">Revisión</h2>
+   <div class="review">${S.log.map((l,k)=>`<div class="${l.g==='best'?'good':l.g}"><b>${k+1}. ${l.t}</b><br>${l.c}</div>`).join("")}</div>
+   <div class="row"><button class="btn" id="again" type="button">Repetir simulacro</button><button class="btn ghost" id="copy" type="button">Copiar resultado</button></div>`;
+  $("again").onclick=()=>{S=fresh();$("lamp").classList.remove("green");Q.forEach(q=>delete q._shuf);intro()};
+  $("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(rcode);toast("Código copiado")}catch(e){toast("Copiad el código a mano: "+rcode)}};
+  $("copy").onclick=async()=>{const t=`Línea parada C-03 · ${S.team||"Sin nombre"} · Código ${rcode} · Nota ${nota.toFixed(1)} · Paro ${fmt(m)} · Coste ${cost} € · ${S.pts}/${max} pts · Pistas ${S.hintUsed}`;try{await navigator.clipboard.writeText(t);toast("Resultado copiado")}catch(e){toast(t)}};
+  try{localStorage.removeItem(KEY)}catch(e){}
+  updHUD();
+}
+
+/* ================= CÓDIGO DE RESULTADO ================= */
+const SALT="C03-torno-fresa";
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function slug(t){const s=(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);return s||"SINNOMBRE"}
+function chk(str){let h=2166136261;for(const ch of str+SALT){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return (h%1296).toString(36).toUpperCase().padStart(2,"0")}
+function makeCode(team,nota,min){const t=slug(team),n=String(Math.round(nota*10)).padStart(3,"0"),m=String(Math.min(9999,Math.round(min))).padStart(4,"0");return `${t}-${n}-${m}-${chk(t+"|"+n+"|"+m)}`}
+function parseCodes(txt){
+  const ok=[],bad=[],seen=new Set();
+  const found=(txt.toUpperCase().match(/[A-Z0-9]{1,12}-\d{3}-\d{4}-[A-Z0-9]{2}/g)||[]);
+  found.forEach(c=>{const [t,n,m,k]=c.split("-");if(seen.has(c))return;seen.add(c);
+    if(chk(t+"|"+n+"|"+m)===k&&+n<=100)ok.push({team:t,nota:+n/10,min:+m,code:c});else bad.push(c)});
+  const leftovers=txt.split(/\s+/).filter(w=>w.includes("-")&&!/[A-Z0-9]{1,12}-\d{3}-\d{4}-[A-Z0-9]{2}/.test(w.toUpperCase()));
+  return {ok,bad:bad.concat(leftovers)};
+}
+const RKEY="lineaParadaC03_codigos";
+function ranking(){
+  let saved="";try{saved=localStorage.getItem(RKEY)||""}catch(e){}
+  openModal(`<h2>🏆 Clasificación</h2>
+   <p class="note">Pega aquí los códigos de resultado que te han enviado los equipos (uno por línea, o todo el texto del chat tal cual: los códigos se detectan solos).</p>
+   <textarea id="codes" rows="7" style="width:100%;background:#0e1114;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:14px" placeholder="EQUIPO1-087-0042-K3"></textarea>
+   <div class="row"><button class="btn" id="calc" type="button">Calcular clasificación</button><button class="btn ghost" id="clr" type="button">Borrar códigos</button><button class="btn ghost" id="back" type="button">Volver</button><button class="btn ghost" id="cls2" type="button">Cerrar</button></div>
+   <div id="rank" style="margin-top:18px"></div>`);
+  $("codes").value=saved;
+  const calc=()=>{
+    const v=$("codes").value;try{localStorage.setItem(RKEY,v)}catch(e){}
+    const {ok,bad}=parseCodes(v);
+    ok.sort((a,b)=>b.nota-a.nota||a.min-b.min);
+    if(!ok.length&&!bad.length){$("rank").innerHTML='<p class="note">No se ha encontrado ningún código.</p>';return}
+    const medal=["🥇","🥈","🥉"];
+    const podium=ok.slice(0,3).map((r,i)=>`<div class="stat" style="text-align:center;padding:14px"><div style="font-size:34px">${medal[i]}</div><strong style="font-size:18px">${esc(r.team)}</strong><div class="note">Nota ${r.nota.toFixed(1)} · Paro ${fmt(r.min)}</div></div>`).join("");
+    const rows=ok.map((r,i)=>`<tr><td style="text-align:left;font-family:var(--mono)">${i+1}</td><td style="text-align:left">${esc(r.team)}</td><td>${r.nota.toFixed(1)}</td><td>${fmt(r.min)}</td><td>${(r.min*COST_MIN).toLocaleString("es-ES")} €</td></tr>`).join("");
+    $("rank").innerHTML=`${ok.length?`<div class="grid3">${podium}</div>
+      <table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em"><th style="text-align:left;padding:6px">#</th><th style="text-align:left;padding:6px">Equipo</th><th style="text-align:right;padding:6px">Nota</th><th style="text-align:right;padding:6px">Paro</th><th style="text-align:right;padding:6px">Coste</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="note">Orden: mayor nota; si hay empate, menos tiempo de paro.</p>`:""}
+      ${bad.length?`<p style="color:var(--bad);font-size:14px">⚠️ Códigos no válidos (mal copiados o modificados): ${bad.map(esc).join(", ")}</p>`:""}`;
+    document.querySelectorAll("#rank td").forEach(td=>{td.style.padding="7px 6px";td.style.borderBottom="1px solid var(--line)";if(!td.style.textAlign)td.style.textAlign="right"});
+  };
+  $("calc").onclick=calc;
+  $("clr").onclick=()=>{$("codes").value="";try{localStorage.removeItem(RKEY)}catch(e){}$("rank").innerHTML=""};
+  $("back").onclick=profPanel;$("cls2").onclick=closeModal;
+  if(saved)calc();
+}
+
+/* ================= MODO PROFESOR ================= */
+function openModal(html){$("modalBody").innerHTML=html;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("btnProf").onclick=()=>{
+  openModal(`<h2>Modo profesor</h2><p class="note">Introduce la contraseña.</p>
+   <form id="pf"><input type="password" id="pw" autocomplete="off" aria-label="Contraseña"> <button class="btn" type="submit">Entrar</button> <button class="btn ghost" type="button" id="cx">Cancelar</button></form><p id="pe" class="note"></p>`);
+  $("pw").focus();$("cx").onclick=closeModal;
+  $("pf").onsubmit=e=>{e.preventDefault();if($("pw").value.trim().toLowerCase()===PROF_PASS)profPanel();else $("pe").innerHTML='<span style="color:var(--bad)">Contraseña incorrecta.</span>'};
+};
+function profPanel(){
+  const c=JSON.parse(JSON.stringify(CFG));
+  const phRows=PHASES.slice(0,6).map((p,i)=>`<label class="check"><input type="checkbox" data-ph="${i}" ${c.ph[i]?'checked':''}><span><b>${p.n}</b>${p.extra?' <span class="note">(extra)</span>':''}<br><span class="note">${p.ud} · ${Q.filter(q=>q.ph===i).length} retos</span></span></label>`).join("");
+  openModal(`<h2>Modo profesor</h2>
+   <h3 style="color:var(--amber);font-family:var(--mono);font-size:13px;letter-spacing:.08em">FASES ACTIVAS</h3>
+   ${phRows}
+   <label class="check"><input type="checkbox" id="cH" ${c.hints?'checked':''}><span><b>Pistas</b><br><span class="note">Botón de pista (+2 min) en los retos que la tienen.</span></span></label>
+   <label class="check"><input type="checkbox" id="cL" ${c.lock?'checked':''}><span><b>Candado final (escape room)</b><br><span class="note">Enigmas al final de cada fase y código para arrancar la línea.</span></span></label>
+   <p class="note" style="margin-top:12px">La fase "Puesta en marcha" siempre está activa.</p>
+   <div class="row"><button class="btn" id="apply" type="button">Aplicar aquí</button><button class="btn ghost" id="copyL" type="button">Copiar enlace para los alumnos</button><button class="btn ghost" id="solB" type="button">Ver solucionario</button><button class="btn ghost" id="rkB" type="button">🏆 Clasificación</button><button class="btn ghost" id="cls" type="button">Cerrar</button></div>
+   <div class="linkbox" id="lk"></div>
+   <p class="note">Los alumnos tienen que abrir el simulacro con ese enlace para que se aplique esta configuración. Si lo abren sin él, juegan con la configuración por defecto (todas las fases menos "Defectos", con pistas y candado).</p>
+   <div class="sol" id="sol"></div>`);
+  const read=()=>{document.querySelectorAll("[data-ph]").forEach(x=>c.ph[+x.dataset.ph]=x.checked?1:0);c.hints=$("cH").checked?1:0;c.lock=$("cL").checked?1:0};
+  const link=()=>{read();const inClaude=/claude(usercontent)?\.(com|ai)$/.test(location.hostname);const base=inClaude?"https://claude.ai/artifact/YAu4wHWpewjMtR7Ur1GXBb":location.href.split("#")[0];return base+"#"+cfgToHash(c)};
+  const upd=()=>{$("lk").textContent=link()};upd();
+  document.querySelectorAll("#modalBody input[type=checkbox]").forEach(x=>x.onchange=upd);
+  $("apply").onclick=()=>{read();if(!c.ph.some(v=>v)){toast("Activa al menos una fase");return}CFG=c;try{location.hash=cfgToHash(c)}catch(e){}S=fresh();$("lamp").classList.remove("green");closeModal();intro();toast("Configuración aplicada")};
+  $("copyL").onclick=async()=>{const l=link();try{await navigator.clipboard.writeText(l);toast("Enlace copiado")}catch(e){toast("Copia el enlace del recuadro")}};
+  $("solB").onclick=()=>{read();$("sol").innerHTML=solucionario(c)};
+  $("rkB").onclick=ranking;
+  $("cls").onclick=closeModal;
+}
+function solucionario(c){
+  let h="",lastPh=-1;
+  Q.forEach(q=>{
+    if(!(q.ph>=6||c.ph[q.ph]))return;
+    if(q.type==="candado"&&!c.lock)return;
+    if(q.ph!==lastPh){h+=`<h4>Fase · ${PHASES[q.ph].n}</h4>`;lastPh=q.ph}
+    if(q.type==="zonas")h+=`<p><b>${q.t}:</b> ${q.zones.map(z=>`${z.n} → ${z.a}`).join(" · ")}</p>`;
+    else if(q.type==="orden")h+=`<p><b>${q.t}:</b> ${q.accept[0].map(i=>q.items[i]).join(" → ")} <span class="note">(garganta y chaflanes valen en cualquier orden)</span></p>`;
+    else if(q.type==="candado"){const code=PHASES.map((p,i)=>i).filter(i=>(i>=6||c.ph[i])&&PHASES[i].clue).map(i=>PHASES[i].clue.d).join("");h+=`<p><b>Código del candado:</b> <span style="font-family:var(--mono);font-size:18px;color:var(--amber)">${code}</span></p>`}
+    else h+=`<p><b>${q.t}:</b> ${q.o.find(o=>o[1]==="best")[0]}</p>`;
+    if(c.lock&&PHASES[q.ph].clue&&Q.filter(x=>x.ph===q.ph).slice(-1)[0]===q)h+=`<p class="note">🔒 Enigma: ${PHASES[q.ph].clue.txt} → <b>${PHASES[q.ph].clue.d}</b></p>`;
+  });
+  return h;
+}
+window.addEventListener("hashchange",()=>{const n=parseCfg();if(cfgToHash(n)!==cfgToHash(CFG)){CFG=n;S=fresh();$("lamp").classList.remove("green");intro()}});
+intro();
+</script>
+</body>
+</html>
